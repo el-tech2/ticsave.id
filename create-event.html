@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Buat Acara — ticsave.id</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="navbar"><a class="logo" href="index.html">ticsave<span>.id</span></a><nav><a href="dashboard.html">Dasbor</a><a href="my-events.html">Acara Saya</a></nav><div class="nav-actions"><a class="btn btn-outline" href="dashboard.html">Kembali</a></div></header>
+<main class="form-page"><div class="page-title"><span class="eyebrow">PENGELOLAAN ACARA</span><h1>Buat acara baru</h1><p class="muted">Lengkapi informasi acara dan jenis tiket yang ingin dijual.</p></div>
+<form id="createEventForm" class="panel event-form"><div class="form-section"><h2>Informasi acara</h2><div class="form-grid"><div class="span-2"><label>Nama acara</label><input id="eventName" required placeholder="Contoh: Festival Musik Kampus 2026"></div><div><label>Kategori</label><select id="eventCategory"><option>Musik</option><option>Seminar</option><option>Olahraga</option><option>Workshop</option><option>Festival</option><option>Lainnya</option></select></div><div><label>Lokasi acara</label><input id="eventLocation" required placeholder="Kota atau nama tempat"></div><div><label>Tanggal</label><input id="eventDate" type="date" required></div><div><label>Waktu</label><input id="eventTime" type="time" required></div><div class="span-2"><label>Deskripsi acara</label><textarea id="eventDescription" rows="4" required placeholder="Ceritakan acara yang akan diselenggarakan..."></textarea></div><div class="span-2"><label>Unggah poster acara</label><input id="eventImageFile" type="file" accept="image/*" required><small class="muted">Pilih gambar dari perangkat (JPG, PNG, atau WEBP). Maksimal 2 MB untuk prototipe.</small><div class="poster-preview-wrap" id="posterPreviewWrap" hidden><img id="posterPreview" alt="Pratinjau poster acara"></div></div></div></div>
+<div class="form-section"><h2>Kategori dan harga tiket</h2>
+<p class="muted">Buat satu atau beberapa kategori tiket. Nama kategori bebas ditentukan penyelenggara, misalnya Reguler, VIP, VVIP, atau nama lainnya. Setiap kategori wajib memiliki harga, kuota, dan detail benefit.</p>
+<div id="ticketTypes" class="ticket-type-list">
+  <div class="ticket-type-card" data-ticket-card>
+    <div class="ticket-type-heading"><strong>Kategori tiket 1</strong><button type="button" class="small-btn remove-ticket" disabled>Hapus</button></div>
+    <div class="form-grid">
+      <div><label>Nama kategori tiket</label><input data-ticket-name required value="Reguler" placeholder="Contoh: Reguler / VIP / VVIP"></div>
+      <div><label>Harga tiket (Rp)</label><input data-ticket-price type="number" min="0" required value="50000"></div>
+      <div><label>Kuota tiket</label><input data-ticket-quota type="number" min="1" required value="100"></div>
+      <div class="span-2"><label>Benefit / fasilitas tiket</label><textarea data-ticket-benefits rows="3" required placeholder="Contoh: Area tribun, kursi reguler, akses acara, merchandise..."></textarea></div>
+    </div>
+  </div>
+</div>
+<button type="button" class="btn btn-outline" id="addTicketType">＋ Tambah Kategori Tiket</button>
+</div><button class="btn btn-primary" type="submit">Terbitkan Acara</button></form></main><script src="app.js"></script></body></html>
