@@ -49,3 +49,29 @@
 button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:1050px){.organizer-nav{gap:10px}.organizer-nav a{font-size:12px}.nav-actions{gap:6px}}
 @media(max-width:760px){.organizer-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:16px;background:#fff;border-top:1px solid #eee;box-shadow:0 12px 18px #00000010;flex-direction:column;align-items:stretch;z-index:20}.organizer-nav.show{display:flex}.nav-actions .user-chip{display:none}}
+
+
+/* Fitur saldo dan penarikan dana penyelenggara */
+.withdrawal-stats{grid-template-columns:repeat(4,1fr);margin:22px 0}
+.balance-highlight{border:1px solid #cbd0f0;background:linear-gradient(145deg,#f5f6ff,#fff)}
+.balance-highlight strong{color:var(--navy)}
+.withdrawal-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin:22px 0}
+.withdrawal-layout .panel{align-self:start}
+.withdrawal-layout form{margin-top:15px}
+.withdrawal-layout label{display:block;font-weight:700;margin:14px 0 7px}
+.withdrawal-rules{padding-left:20px;color:var(--muted);line-height:1.8}
+.withdrawal-status{display:inline-block;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:800;white-space:nowrap}
+.status-pending{background:#fff5d8;color:#806000}
+.status-processing{background:#e8f0ff;color:#244c9b}
+.status-success{background:#e5f7ec;color:#187a42}
+.status-rejected{background:#fff0f0;color:#a12d2d}
+.withdrawal-table{min-width:720px}
+.admin-withdrawal-card{margin:16px 0}
+.admin-withdrawal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.admin-withdrawal-head h2{margin:7px 0;font-size:21px}
+.withdrawal-amount{font-size:22px;color:var(--navy);white-space:nowrap}
+.bank-detail{background:#f5f6fb;border-radius:9px;padding:13px 15px;margin:14px 0;line-height:1.7}
+.admin-action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.btn-danger-outline{background:#fff;border:1px solid #d94b4b;color:#b42323;border-radius:9px;padding:11px 17px;font-weight:700;cursor:pointer}
+@media(max-width:900px){.withdrawal-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.withdrawal-layout{grid-template-columns:1fr}.withdrawal-stats{grid-template-columns:1fr}.admin-withdrawal-head{flex-direction:column}.withdrawal-amount{font-size:20px}}

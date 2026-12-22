@@ -82,3 +82,23 @@ CARA UPLOAD KE GITHUB
 
 CATATAN
 Semua halaman HTML, CSS, dan JavaScript sudah disesuaikan agar saling terhubung dari satu folder. Prototipe masih menggunakan localStorage dan pembayaran QRIS simulasi, bukan pembayaran sungguhan.
+
+
+FITUR BARU: SALDO & PENARIKAN DANA PENYELENGGARA
+1. Masuk sebagai penyelenggara.
+2. Buka menu "Saldo & Tarik Dana" pada navigasi, atau dari halaman Dasbor.
+3. Saldo pendapatan dihitung dari pesanan yang berstatus Berhasil setelah komisi platform 10%.
+4. Isi bank tujuan, nama pemilik rekening, nomor rekening, dan jumlah penarikan.
+5. Minimal penarikan simulasi adalah Rp50.000.
+6. Setelah diajukan, status awal adalah Menunggu dan saldo akan ditahan agar tidak diajukan berulang.
+7. Buka admin-withdrawals.html untuk panel admin simulasi.
+8. PIN demo admin: admin123.
+9. Admin dapat mengubah status Menunggu menjadi Diproses, lalu Berhasil, atau menolak pengajuan.
+10. Jika ditolak, jumlah yang ditahan dikembalikan ke saldo tersedia.
+
+STATUS DAN BATASAN
+- Status penarikan: Menunggu, Diproses, Berhasil, Ditolak.
+- Semua data penarikan disimpan di localStorage browser yang sama.
+- Panel admin menggunakan PIN demo yang ditulis di README, sehingga bukan keamanan produksi.
+- Tombol "Tandai Berhasil" hanya mengubah status simulasi. Tidak ada transfer uang ke rekening.
+- Pada sistem produksi diperlukan backend/database, autentikasi admin yang aman, verifikasi identitas dan rekening, rekonsiliasi saldo, audit log, serta integrasi bank/payment disbursement.

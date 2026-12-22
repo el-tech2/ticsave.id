@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Penarikan — ticsave.id</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="navbar"><a class="logo" href="index.html">ticsave<span>.id</span></a><nav><a href="index.html">Beranda</a><a href="withdrawals.html">Halaman Penyelenggara</a></nav><div class="nav-actions"><span class="user-chip">Panel Admin Demo</span></div></header>
+<main class="dashboard" id="adminWithdrawalPage">
+ <div class="page-title"><span class="eyebrow">PENGELOLAAN KEUANGAN</span><h1>Permintaan penarikan dana</h1><p class="muted">Panel simulasi untuk memeriksa dan memperbarui status penarikan penyelenggara.</p></div>
+ <section class="auth-card" id="adminGate"><h2>Akses admin simulasi</h2><p class="muted">Masukkan PIN demo untuk membuka daftar permintaan.</p><form id="adminGateForm"><label for="adminPin">PIN admin</label><input id="adminPin" type="password" required placeholder="Masukkan PIN demo"><button class="btn btn-primary full" type="submit">Masuk Panel Admin</button></form><div class="notice">PIN demo: <strong>admin123</strong>. PIN ini hanya untuk demonstrasi, bukan autentikasi yang aman.</div></section>
+ <div id="adminWithdrawalContent" hidden>
+  <div class="stats-grid"><div class="stat-card"><small>Total permintaan</small><strong id="adminTotalCount">0</strong></div><div class="stat-card"><small>Menunggu</small><strong id="adminPendingCount">0</strong></div><div class="stat-card"><small>Diproses</small><strong id="adminProcessingCount">0</strong></div></div>
+  <div id="adminWithdrawalList"></div>
+ </div>
+ <div class="notice"><strong>Penting:</strong> panel ini hanya mengubah status data pada localStorage. Admin tidak mengirim transfer bank dan status Berhasil bukan bukti dana telah diterima.</div>
+</main><script src="app.js"></script></body></html>

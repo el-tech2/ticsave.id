@@ -7,15 +7,15 @@ const demoEvents=[
 function getData(){
   try{
     const saved=JSON.parse(localStorage.getItem(KEY));
-    if(!saved)return {events:demoEvents,orders:[],user:null,organizers:[]};
-    saved.events=saved.events||demoEvents;saved.orders=saved.orders||[];saved.organizers=saved.organizers||[];
+    if(!saved)return {events:demoEvents,orders:[],user:null,organizers:[],withdrawals:[]};
+    saved.events=saved.events||demoEvents;saved.orders=saved.orders||[];saved.organizers=saved.organizers||[];saved.withdrawals=saved.withdrawals||[];
     saved.events.forEach(e=>{
       if(!Array.isArray(e.ticketTypes)){
         e.ticketTypes=[{id:e.id+'-legacy',name:e.ticketName||'Reguler',price:Number(e.price)||0,quota:Number(e.quota)||100,benefits:'Benefit belum diisi pada data acara lama.'}];
       }
     });
     return saved;
-  }catch(e){return {events:demoEvents,orders:[],user:null,organizers:[]};}
+  }catch(e){return {events:demoEvents,orders:[],user:null,organizers:[],withdrawals:[]};}
 }
 function saveData(d){localStorage.setItem(KEY,JSON.stringify(d))}
 function money(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0)}
@@ -200,26 +200,102 @@ function initScan(){
  const b=document.getElementById('validateTicket');if(!b)return;const d=requireUser();if(!d)return;b.onclick=()=>{const code=document.getElementById('scanCode').value.trim().toUpperCase(),o=d.orders.find(x=>x.code===code),out=document.getElementById('validationResult');if(!o){out.innerHTML='<div class="result-bad">✕ Tiket tidak ditemukan. Periksa kembali kode tiket.</div>';return;}if(o.used){out.innerHTML=`<div class="result-bad">⚠ Tiket sudah pernah digunakan oleh ${o.buyer.name}.</div>`;return;}o.used=true;saveData(d);out.innerHTML=`<div class="result-good">✓ Tiket valid!<br><strong>${o.eventName}</strong><br>Kategori: ${o.ticketName||'-'}<br>Nama: ${o.buyer.name}<br>Jumlah tiket: ${o.qty}<br>Status: Berhasil divalidasi.</div>`;};
 }
 
+
+function organizerFinancials(d,email){
+ const ownEvents=d.events.filter(e=>e.owner===email);
+ const orders=d.orders.filter(o=>ownEvents.some(e=>e.id===o.eventId)&&o.status==='Berhasil');
+ const earned=orders.reduce((sum,o)=>sum+Number(o.organizerNet??(Number(o.total||0)-Number(o.platformFee??Math.round(Number(o.total||0)*0.10)))),0);
+ const records=(d.withdrawals||[]).filter(w=>w.owner===email);
+ const reserved=records.filter(w=>['Menunggu','Diproses','Berhasil'].includes(w.status)).reduce((sum,w)=>sum+Number(w.amount||0),0);
+ const pending=records.filter(w=>['Menunggu','Diproses'].includes(w.status)).reduce((sum,w)=>sum+Number(w.amount||0),0);
+ const paid=records.filter(w=>w.status==='Berhasil').reduce((sum,w)=>sum+Number(w.amount||0),0);
+ return {earned,available:Math.max(0,earned-reserved),pending,paid,records,orders};
+}
+function initWithdrawals(){
+ const root=document.getElementById('withdrawalPage');if(!root)return;
+ const d=requireUser();if(!d)return;
+ const email=d.user.email,form=document.getElementById('withdrawalForm');
+ const financial=organizerFinancials(d,email);
+ const last=(d.withdrawals||[]).filter(w=>w.owner===email).slice(-1)[0];
+ root.querySelector('#balanceEarned').textContent=money(financial.earned);
+ root.querySelector('#balanceAvailable').textContent=money(financial.available);
+ root.querySelector('#balancePending').textContent=money(financial.pending);
+ root.querySelector('#balancePaid').textContent=money(financial.paid);
+ if(last){
+  document.getElementById('bankName').value=last.bankName||'';
+  document.getElementById('accountHolder').value=last.accountHolder||d.user.name||'';
+  document.getElementById('accountNumber').value=last.accountNumber||'';
+ }
+ const history=document.getElementById('withdrawalHistory');
+ const statusClass=s=>s==='Berhasil'?'status-success':s==='Ditolak'?'status-rejected':s==='Diproses'?'status-processing':'status-pending';
+ history.innerHTML=financial.records.length?`<div class="sales-table-wrap"><table class="sales-table withdrawal-table"><thead><tr><th>Tanggal pengajuan</th><th>Rekening tujuan</th><th>Jumlah</th><th>Status</th><th>Catatan admin</th></tr></thead><tbody>${financial.records.slice().reverse().map(w=>`<tr><td>${new Date(w.createdAt).toLocaleString('id-ID')}</td><td><strong>${w.bankName}</strong><br>${w.accountHolder}<br><small>${w.accountNumber}</small></td><td><strong>${money(w.amount)}</strong></td><td><span class="withdrawal-status ${statusClass(w.status)}">${w.status}</span></td><td>${w.adminNote||'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-state">Belum ada pengajuan penarikan dana.</div>';
+ if(form){
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const fresh=getData(),f=organizerFinancials(fresh,email);
+   const amount=Math.floor(Number(document.getElementById('withdrawAmount').value));
+   const bankName=document.getElementById('bankName').value;
+   const accountHolder=document.getElementById('accountHolder').value.trim();
+   const accountNumber=document.getElementById('accountNumber').value.trim();
+   if(!Number.isFinite(amount)||amount<50000)return alert('Minimal penarikan adalah Rp50.000.');
+   if(amount>f.available)return alert('Saldo tersedia tidak mencukupi. Periksa kembali jumlah penarikan.');
+   if(!bankName||!accountHolder||!accountNumber)return alert('Lengkapi seluruh data rekening tujuan.');
+   fresh.withdrawals=fresh.withdrawals||[];
+   fresh.withdrawals.push({id:'WD-'+Date.now(),owner:email,organizerName:fresh.user.name,amount,bankName,accountHolder,accountNumber,status:'Menunggu',createdAt:Date.now(),adminNote:'Menunggu pemeriksaan admin.'});
+   saveData(fresh);
+   alert('Pengajuan penarikan berhasil dibuat. Status saat ini: Menunggu.');
+   location.reload();
+  };
+ }
+}
+function initAdminWithdrawals(){
+ const root=document.getElementById('adminWithdrawalPage');if(!root)return;
+ const gate=document.getElementById('adminGate'),content=document.getElementById('adminWithdrawalContent');
+ const login=document.getElementById('adminGateForm');
+ const ADMIN_DEMO_PIN='admin123';
+ login.onsubmit=e=>{
+  e.preventDefault();
+  if(document.getElementById('adminPin').value!==ADMIN_DEMO_PIN)return alert('PIN demo admin tidak sesuai.');
+  gate.hidden=true;content.hidden=false;renderAdminWithdrawals();
+ };
+ function renderAdminWithdrawals(){
+  const d=getData(),list=(d.withdrawals||[]).slice().reverse(),box=document.getElementById('adminWithdrawalList');
+  const pending=list.filter(w=>w.status==='Menunggu').length,processing=list.filter(w=>w.status==='Diproses').length;
+  document.getElementById('adminPendingCount').textContent=pending;
+  document.getElementById('adminProcessingCount').textContent=processing;
+  document.getElementById('adminTotalCount').textContent=list.length;
+  box.innerHTML=list.length?list.map(w=>`<article class="panel admin-withdrawal-card"><div class="admin-withdrawal-head"><div><span class="eyebrow">${w.id}</span><h2>${w.organizerName||w.owner}</h2><p class="muted">${new Date(w.createdAt).toLocaleString('id-ID')} · ${w.owner}</p></div><strong class="withdrawal-amount">${money(w.amount)}</strong></div><div class="bank-detail"><strong>${w.bankName}</strong><br>${w.accountHolder} · ${w.accountNumber}</div><p><span class="withdrawal-status ${w.status==='Berhasil'?'status-success':w.status==='Ditolak'?'status-rejected':w.status==='Diproses'?'status-processing':'status-pending'}">${w.status}</span> <span class="muted">${w.adminNote||''}</span></p><div class="admin-action-row">${w.status==='Menunggu'?`<button class="btn btn-outline" data-action="process" data-id="${w.id}">Tandai Diproses</button><button class="btn btn-danger-outline" data-action="reject" data-id="${w.id}">Tolak</button>`:''}${w.status==='Diproses'?`<button class="btn btn-primary" data-action="paid" data-id="${w.id}">Tandai Berhasil</button><button class="btn btn-danger-outline" data-action="reject" data-id="${w.id}">Tolak</button>`:''}${w.status==='Berhasil'?`<small class="muted">Selesai · ${w.processedAt?new Date(w.processedAt).toLocaleString('id-ID'):''}</small>`:''}${w.status==='Ditolak'?'<small class="muted">Saldo dikembalikan ke saldo tersedia penyelenggara.</small>':''}</div></article>`).join(''):'<div class="panel empty-state">Belum ada pengajuan penarikan dari penyelenggara.</div>';
+  box.querySelectorAll('button[data-action]').forEach(btn=>btn.onclick=()=>{
+   const fresh=getData(),record=(fresh.withdrawals||[]).find(x=>x.id===btn.dataset.id);if(!record)return;
+   if(btn.dataset.action==='process'){record.status='Diproses';record.adminNote='Pengajuan sedang diproses admin.';}
+   if(btn.dataset.action==='paid'){if(!confirm('Tandai penarikan ini berhasil? Ini hanya mengubah status simulasi, bukan mentransfer uang.'))return;record.status='Berhasil';record.processedAt=Date.now();record.adminNote='Penarikan ditandai berhasil pada simulasi. Transfer bank tidak dilakukan.';}
+   if(btn.dataset.action==='reject'){const note=prompt('Alasan penolakan:','Data rekening perlu diperiksa kembali.');if(note===null)return;record.status='Ditolak';record.processedAt=Date.now();record.adminNote=note||'Pengajuan ditolak admin.';}
+   saveData(fresh);renderAdminWithdrawals();
+  });
+ }
+}
+
 function initGlobalNavbar(){
  const header=document.querySelector('header.navbar');if(!header)return;
  const path=location.pathname,prefix='';
  const pageName=path.split('/').pop();
  const authOrPayment=['login.html','register.html','organizer-payment.html','payment.html','checkout.html'];
- const d=getData(),isOrganizerPage=['dashboard.html','my-events.html','sales.html','scan-ticket.html','create-event.html'].includes(pageName);
+ const d=getData(),isOrganizerPage=['dashboard.html','my-events.html','sales.html','scan-ticket.html','create-event.html','withdrawals.html'].includes(pageName);
  if(!d.user||authOrPayment.includes(pageName))return;
  const links=[
   ['Beranda','index.html'],
   ['Dasbor','dashboard.html'],
   ['Acara Saya','my-events.html'],
   ['Penjualan Tiket','sales.html'],
-  ['Validasi Tiket','scan-ticket.html']
+  ['Validasi Tiket','scan-ticket.html'],
+  ['Saldo & Tarik Dana','withdrawals.html']
  ];
  header.innerHTML=`<a class="logo" href="index.html">ticsave<span>.id</span></a>
- <nav class="organizer-nav">${links.map(([label,url])=>`<a href="${url}" ${((label==='Dasbor'&&pageName==='dashboard.html')||(label==='Acara Saya'&&pageName==='my-events.html')||(label==='Penjualan Tiket'&&pageName==='sales.html')||(label==='Validasi Tiket'&&pageName==='scan-ticket.html'))?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+ <nav class="organizer-nav">${links.map(([label,url])=>`<a href="${url}" ${((label==='Dasbor'&&pageName==='dashboard.html')||(label==='Acara Saya'&&pageName==='my-events.html')||(label==='Penjualan Tiket'&&pageName==='sales.html')||(label==='Validasi Tiket'&&pageName==='scan-ticket.html')||(label==='Saldo & Tarik Dana'&&pageName==='withdrawals.html'))?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
  <div class="nav-actions"><a class="btn btn-primary" href="create-event.html">＋ Buat Acara</a><span class="user-chip">${d.user.name||'Penyelenggara'}</span><button class="btn btn-outline" type="button" id="globalLogoutButton">Keluar</button></div>
  <button class="menu-toggle" aria-label="Buka menu">☰</button>`;
  const logout=document.getElementById('globalLogoutButton');
  if(logout)logout.onclick=()=>{const fresh=getData();fresh.user=null;saveData(fresh);go('index.html');};
  const menu=header.querySelector('.menu-toggle');if(menu)menu.onclick=()=>header.querySelector('nav')?.classList.toggle('show');
 }
-document.addEventListener('DOMContentLoaded',()=>{initGlobalNavbar();initHome();initLogin();initRegister();initOrganizerPayment();initDashboard();initCreate();initMyEvents();initSales();initDetail();initCheckout();initPayment();initTicket();initScan();const menu=document.querySelector('.menu-toggle');if(menu)menu.onclick=()=>document.querySelector('.navbar nav')?.classList.toggle('show');});
+document.addEventListener('DOMContentLoaded',()=>{initGlobalNavbar();initHome();initLogin();initRegister();initOrganizerPayment();initDashboard();initCreate();initMyEvents();initSales();initDetail();initCheckout();initPayment();initTicket();initScan();initWithdrawals();initAdminWithdrawals();const menu=document.querySelector('.menu-toggle');if(menu)menu.onclick=()=>document.querySelector('.navbar nav')?.classList.toggle('show');});

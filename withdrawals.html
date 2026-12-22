@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saldo & Tarik Dana — ticsave.id</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="navbar"><a class="logo" href="index.html">ticsave<span>.id</span></a><nav><a href="dashboard.html">Dasbor</a><a href="my-events.html">Acara Saya</a><a href="sales.html">Penjualan Tiket</a><a href="scan-ticket.html">Validasi Tiket</a></nav><div class="nav-actions"><a class="btn btn-outline" href="dashboard.html">Kembali</a></div></header>
+<main class="dashboard" id="withdrawalPage">
+ <div class="page-title"><span class="eyebrow">KEUANGAN PENYELENGGARA</span><h1>Saldo &amp; tarik dana</h1><p class="muted">Pantau pendapatan dari tiket berhasil dan ajukan penarikan ke rekening bank.</p></div>
+ <div class="stats-grid withdrawal-stats">
+  <div class="stat-card"><small>Total pendapatan bersih</small><strong id="balanceEarned">Rp0</strong><span>Akumulasi bagian penyelenggara setelah komisi 10%</span></div>
+  <div class="stat-card balance-highlight"><small>Saldo tersedia</small><strong id="balanceAvailable">Rp0</strong><span>Dapat diajukan untuk penarikan</span></div>
+  <div class="stat-card"><small>Dalam proses</small><strong id="balancePending">Rp0</strong><span>Menunggu atau sedang diproses</span></div>
+  <div class="stat-card"><small>Total berhasil ditarik</small><strong id="balancePaid">Rp0</strong><span>Penarikan berstatus berhasil</span></div>
+ </div>
+ <div class="withdrawal-layout">
+  <section class="panel">
+   <h2>Ajukan penarikan dana</h2><p class="muted">Minimal penarikan Rp50.000. Pastikan data rekening benar sebelum mengajukan.</p>
+   <form id="withdrawalForm">
+    <label for="bankName">Bank tujuan</label>
+    <select id="bankName" required><option value="">Pilih bank</option><option>Bank BRI</option><option>Bank BCA</option><option>Bank Mandiri</option><option>Bank BNI</option><option>Bank BTN</option><option>Bank Syariah Indonesia (BSI)</option><option>Bank lainnya</option></select>
+    <label for="accountHolder">Nama pemilik rekening</label><input id="accountHolder" required maxlength="80" placeholder="Sesuai buku rekening">
+    <label for="accountNumber">Nomor rekening</label><input id="accountNumber" required inputmode="numeric" pattern="[0-9]{6,25}" maxlength="25" placeholder="Masukkan nomor rekening">
+    <label for="withdrawAmount">Jumlah penarikan (Rp)</label><input id="withdrawAmount" type="number" min="50000" step="1000" required placeholder="Contoh: 100000">
+    <button class="btn btn-primary full" type="submit">Ajukan Penarikan</button>
+   </form>
+   <div class="notice"><strong>Simulasi:</strong> pengajuan akan masuk ke daftar admin dengan status Menunggu. Tidak ada transfer uang sungguhan pada prototipe ini.</div>
+  </section>
+  <section class="panel">
+   <h2>Informasi penarikan</h2>
+   <ul class="withdrawal-rules">
+    <li>Saldo berasal dari pesanan tiket yang berstatus Berhasil.</li>
+    <li>Komisi platform sebesar 10% sudah dikurangi sebelum pendapatan masuk ke saldo.</li>
+    <li>Saldo yang sedang menunggu atau diproses akan ditahan agar tidak diajukan dua kali.</li>
+    <li>Jika permintaan ditolak, dana simulasi dikembalikan ke saldo tersedia.</li>
+    <li>Status Berhasil hanya penanda simulasi admin, bukan bukti transfer bank.</li>
+   </ul>
+   <a class="text-link" href="admin-withdrawals.html">Buka panel admin simulasi →</a>
+  </section>
+ </div>
+ <section class="panel"><div class="panel-head"><div><h2>Riwayat penarikan</h2><p class="muted">Daftar pengajuan dan status terbaru.</p></div></div><div id="withdrawalHistory"></div></section>
+</main>
+<script src="app.js"></script>
+</body></html>
